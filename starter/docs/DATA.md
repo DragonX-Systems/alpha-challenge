@@ -92,6 +92,34 @@ ourselves is worth fewer points to you than telling us.
 
 ---
 
+## Anonymisation
+
+Tickers in your bundle are opaque ids (`SEC00031`), sectors are opaque labels
+(`GRP04`), and each name's price level has been multiplied by a random factor.
+
+Returns, dollar volume, ADV, spreads, borrow and every cross-sectional
+relationship are **exactly preserved** — the build script verifies this and
+refuses to write a bundle where they aren't. Nothing about the challenge needs
+a name, and two things need it gone:
+
+- **The holdout is public data.** It is US equities from 2024 onward. If you
+  knew the tickers, you could download the period you are graded on and fit it
+  directly, and no check in the harness would catch you. Anonymisation is what
+  makes "you never see the data we score you on" true rather than aspirational.
+- **Licensing.** The underlying feed is not ours to redistribute in raw form.
+
+Two consequences for your research. You cannot join external data to this
+panel — which the rules already forbid, and now the data enforces. And you
+cannot lean on knowing that `SEC00031` is a mega-cap bank; you have to infer
+what a name is from its own liquidity, volatility and co-movement, which is
+the more honest exercise anyway.
+
+Trying to de-anonymise the panel by correlating it against public data is an
+explicit disqualifier. It is also a lot of work, and it leaves fingerprints in
+the git history we ask you to submit.
+
+---
+
 ## What is not in the bundle
 
 We promised these in an earlier draft and could not source them honestly, so

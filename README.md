@@ -99,6 +99,8 @@ The cost of that choice is real and you should build around it: **you have one m
 
 Two fields are not measurements and you must treat them as such. `spread_bps` is reliable in the cross-section — thin small-caps really do cost more than mega-caps — and much weaker in the time series, especially in stress, where it conflates a volatility spike with a liquidity event. `borrow_bps` is a model: it exists because a challenge with free shorting rewards strategies that could never be financed, but **an edge living in the short leg's financing is being scored against a model.** If your P&L is sensitive to either field, say so in your memo yourself. We will find it otherwise, and finding it ourselves is worth fewer points to you than telling us.
 
+**The panel is anonymised.** Tickers are opaque ids, sectors are opaque labels, and price levels are rescaled — returns, dollar volume, ADV, spreads and every cross-sectional relationship are preserved exactly. The holdout is public data, so if you knew the tickers you could simply download the period you are graded on and fit it. You cannot join external data to this panel, and attempting to de-anonymise it is a disqualifier.
+
 Full detail in [`docs/DATA.md`](https://github.com/DragonX-Systems/alpha-challenge/blob/main/starter/docs/DATA.md).
 
 ### What is deliberately not in it
