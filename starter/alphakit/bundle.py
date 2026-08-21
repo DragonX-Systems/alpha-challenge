@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PRICE_FIELDS = ("open", "high", "low", "close", "vwap", "volume")
+PRICE_FIELDS = ("open", "high", "low", "close", "vwap", "volume", "trades")
 
 
 @dataclass
@@ -85,18 +85,25 @@ class Bundle:
         )
 
     # ---- io ------------------------------------------------------------
+    #: Panels are stored float32 and loaded back as float64. Daily prices carry
+    #: nothing like 7 significant digits of real information, so this halves the
+    #: file with no loss that matters — and the engine still computes in float64,
+    #: so runs stay bit-for-bit reproducible.
+    STORE_DTYPE = np.float32
+
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
+        f32 = lambda a: np.asarray(a, dtype=self.STORE_DTYPE)  # noqa: E731
         np.savez_compressed(
             path / "panel.npz",
             dates=self.dates.astype("datetime64[ns]").astype(np.int64),
-            adv20=self.adv20,
-            spread_bps=self.spread_bps,
-            borrow_bps=self.borrow_bps,
+            adv20=f32(self.adv20),
+            spread_bps=f32(self.spread_bps),
+            borrow_bps=f32(self.borrow_bps),
             in_universe=self.in_universe,
-            rf_daily=self.rf_daily,
-            **{f"px_{k}": v for k, v in self.prices.items()},
+            rf_daily=np.asarray(self.rf_daily, dtype=np.float64),
+            **{f"px_{k}": f32(v) for k, v in self.prices.items()},
         )
         (path / "meta.json").write_text(
             json.dumps(
@@ -114,13 +121,14 @@ class Bundle:
         path = Path(path)
         z = np.load(path / "panel.npz", allow_pickle=False)
         m = json.loads((path / "meta.json").read_text())
+        f64 = lambda k: np.asarray(z[k], dtype=np.float64)  # noqa: E731
         return cls(
             dates=z["dates"].astype("datetime64[ns]"),
             tickers=list(m["tickers"]),
-            prices={k: z[f"px_{k}"] for k in PRICE_FIELDS if f"px_{k}" in z},
-            adv20=z["adv20"],
-            spread_bps=z["spread_bps"],
-            borrow_bps=z["borrow_bps"],
+            prices={k: f64(f"px_{k}") for k in PRICE_FIELDS if f"px_{k}" in z},
+            adv20=f64("adv20"),
+            spread_bps=f64("spread_bps"),
+            borrow_bps=f64("borrow_bps"),
             in_universe=z["in_universe"].astype(bool),
             sector=np.array(m["sector"], dtype=object),
             rf_daily=z["rf_daily"],
