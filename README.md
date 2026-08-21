@@ -27,7 +27,7 @@ An LLM will happily produce something that passes step 1 of this and fails steps
 
 Build a **systematic, market-neutral equity strategy** on a US equity universe that generates risk-adjusted returns **net of realistic costs**, and produce evidence that the edge is economically real rather than statistically lucky.
 
-You may use any signal family: cross-sectional, time-series, event-driven, microstructure, fundamental, alternative data you construct from the provided raw files, or something we haven't thought of. You may **not** use data outside the provided bundle (see §3).
+You may use any signal family: cross-sectional, time-series, microstructure, liquidity-based, alternative data you construct from the provided raw fields, or something we haven't thought of. You may **not** use data outside the provided bundle (see §3).
 
 ### Hard gates (fail any → not ranked)
 
@@ -67,7 +67,7 @@ cost_bps = 1.0                                   # commission
 participation = trade_notional / (ADV_20d)
 ```
 
-Shorts pay borrow from the provided `borrow_rates.parquet` (real hard-to-borrow names are expensive — this kills a lot of naive short-side alpha). Cash earns the provided daily risk-free rate; short proceeds earn 0.
+Shorts pay borrow from the bundle's `borrow_bps` field — note that this field is **modelled, not observed** (see §3), which constrains how much weight you should put on short-side financing edges. Cash earns the daily risk-free rate; short proceeds earn 0.
 
 **Capacity.** We re-run your strategy at $10M, $100M, and $500M NAV. A strategy whose Sharpe collapses to zero by $100M is scored as a small-capacity strategy, which is fine, but you must **say so** in your memo. Claiming capacity you don't have is a calibration penalty.
 
@@ -75,32 +75,48 @@ Shorts pay borrow from the provided `borrow_rates.parquet` (real hard-to-borrow 
 
 ## 3. Data
 
-You get one bundle, `alphachallenge-data-v1/` (~14 GB), delivered as a signed download link. Contents:
+You get one bundle, `alphachallenge-data-v1/` (~400 MB), delivered as a signed download link. It is built by [`scripts/build_real_bundle.py`](https://github.com/DragonX-Systems/alpha-challenge/blob/main/starter/scripts/build_real_bundle.py), which ships in the starter kit so you can verify everything below rather than take our word for it.
 
-```
-prices/            daily OHLCV + VWAP, split/dividend adjusted AND raw, 1998-01-01 → RESEARCH_END
-                   survivorship-bias-free: delisted names included with delist reason + final price
-universe/          daily point-in-time membership, ADV, market cap, GICS sector, listing venue
-spreads/           daily time-weighted quoted spread (bps)
-borrow/            daily borrow rates + utilisation
-fundamentals/      quarterly financials, PIT-stamped by filing datetime (not period end)
-estimates/         analyst estimates + revisions, PIT-stamped
-events/            earnings dates/times, splits, index adds/drops, M&A, 8-K item codes
-macro/             risk-free curve, VIX, sector ETF prices, FF5 + momentum factor returns
-```
+**Coverage: 2016-01-05 → build date**, roughly 2,650 trading days, ~6,000 US equities in the pool and ~1,500 in the universe on any given day.
 
-**Every table is point-in-time stamped.** Fundamentals carry `filing_datetime`; if you use a value before its filing datetime, that is lookahead and the harness will catch it (§6).
+**It is survivorship-free.** Delisted tickers are present with their real price history up to the delisting. This is the single most important property of the panel, and it is why coverage starts in 2016 — that is where the price feed begins. We would rather give you ten years of genuinely survivorship-free data with true VWAP than twenty-five years of a panel that quietly dropped every company that died.
+
+The cost of that choice is real and you should build around it: **you have one major stress episode (March 2020), one rate shock (2022), and no 2008.** Do not claim your strategy survives crises — you cannot know that from this sample, and asserting it anyway is exactly the calibration failure we are scoring.
+
+### What's in it
+
+| Field | Status | Notes |
+|---|---|---|
+| `open` `high` `low` `close` | **observed** | Split and dividend adjusted |
+| `vwap` | **observed** | True session VWAP — this is what the engine fills you at |
+| `volume`, `trades` | **observed** | Shares, and trade count |
+| `rf_daily` | **observed** | 3-month T-bill from FRED |
+| `adv20` | derived | 20-day mean of volume × vwap |
+| `in_universe` | derived | Point-in-time: top 1,500 by ADV, price ≥ $3, that day |
+| `spread_bps` | **estimated** | Corwin-Schultz (2012) from daily high/low |
+| `borrow_bps` | **modelled** | We have no borrow feed. This is a function of price, size and liquidity. |
+| `sector` | metadata | **Current** sector, not point-in-time |
+
+Two fields are not measurements and you must treat them as such. `spread_bps` is reliable in the cross-section — thin small-caps really do cost more than mega-caps — and much weaker in the time series, especially in stress, where it conflates a volatility spike with a liquidity event. `borrow_bps` is a model: it exists because a challenge with free shorting rewards strategies that could never be financed, but **an edge living in the short leg's financing is being scored against a model.** If your P&L is sensitive to either field, say so in your memo yourself. We will find it otherwise, and finding it ourselves is worth fewer points to you than telling us.
+
+Full detail in [`docs/DATA.md`](https://github.com/DragonX-Systems/alpha-challenge/blob/main/starter/docs/DATA.md).
+
+### What is deliberately not in it
+
+Analyst estimates and revisions, a full corporate-events table, real quoted spreads, real borrow rates, and anything before 2016. We could not source these honestly, so they are absent rather than faked. If your idea needs one of them it is not buildable here — pick a different idea rather than proxying your way to it, because a proxy for the thing your whole thesis rests on is how a memo ends up unfalsifiable.
 
 ### Windows
 
 | Window | Dates | You see it? |
 |---|---|---|
-| Research | 1998-01-01 → 2019-12-31 | Yes — fit, explore, do whatever you want |
-| Validation | 2020-01-01 → 2021-12-31 | Yes — but see the note below |
-| **Holdout** | 2022-01-01 → *submission date* | **No** |
+| Research | 2016-01-05 → 2022-12-31 | Yes — fit, explore, do whatever you want |
+| Validation | 2023-01-01 → 2023-12-31 | Yes — but see the note below |
+| **Holdout** | 2024-01-01 → *submission date* | **No** |
 | **Forward** | submission date → +30 calendar days | **No — does not exist yet** |
 
 The validation window is visible on purpose. If you tune on it until it shines, your holdout number will fall off a cliff and your calibration score will be destroyed. Using it as a genuine out-of-sample check exactly once, and saying so, is the correct move. Tell us in your log how many times you looked.
+
+**On how much the holdout can actually tell us.** The holdout is roughly 660 trading days, so the standard error on an annualised Sharpe measured over it is about **0.6**. That is large — larger than the gate. It means a strategy that truly has no edge clears a 0.8 Sharpe gate perhaps one time in ten, and it means the difference between a candidate at 1.2 and a candidate at 0.9 is noise, not skill. We know this. It is why the gates are a coarse screen rather than the ranking, why the score leans on the deflated Sharpe rather than the raw one, and why 55% of the total is your calibration and your memo. Build your `forecast.yaml` intervals with that standard error in mind — a candidate who predicts "0.9, 80% interval 0.1 to 1.7" understands this sample. One who predicts "1.4, interval 1.3 to 1.5" does not.
 
 ---
 
@@ -175,7 +191,7 @@ Not a report of what you built. An argument for **why the edge exists and who is
 1. **The mechanism.** What structural fact about markets — a constraint, a mandate, a fee, a behavioural bias, a settlement rule, an index-rebalance mechanic — creates this mispricing? Name the counterparty and why they are willing to lose.
 2. **The evidence it's that mechanism and not something else.** At least one test that would come out *differently* if your explanation were wrong. ("The signal works" is not evidence for *why*.)
 3. **Your best attempt to kill it.** Subsample by regime, by market cap decile, by year. Where does it break? Every real edge breaks somewhere. If yours doesn't, you haven't looked hard enough and we will find it.
-4. **Decay.** Is the edge weaker post-2015 than pre-2008? Show the plot. If it's flat, explain why arbitrage capital hasn't competed it away.
+4. **Decay.** Is the edge weaker in 2022–2024 than in 2016–2019? Show the plot — and be honest that eight years is a short window to measure decay in, so say what the plot can and cannot establish. If it's flat, explain why arbitrage capital hasn't competed it away.
 5. **What would make you turn it off.** A concrete, monitorable kill criterion.
 
 ### 5.3 `RESEARCH_LOG.md`

@@ -33,7 +33,7 @@ class CostModel:
         cost_bps_i = commission + 0.5 * spread_i + 12 * sqrt(participation_i)
         participation_i = |trade notional_i| / ADV20_i
         """
-        notional = np.abs(trade_w) * nav
+        notional = np.abs(trade_w) * max(nav, 0.0)
         adv = np.where(np.isfinite(adv_usd) & (adv_usd > 0), adv_usd, np.inf)
         participation = np.clip(notional / adv, 0.0, 1.0)
         spread = np.where(np.isfinite(spread_bps), spread_bps, 0.0)

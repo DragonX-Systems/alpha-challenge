@@ -32,12 +32,16 @@ def max_drawdown(equity: np.ndarray) -> float:
     if e.size == 0:
         return 0.0
     peak = np.maximum.accumulate(e)
-    return float(np.max((peak - e) / peak))
+    peak = np.where(peak > 0, peak, np.nan)
+    dd = (peak - e) / peak
+    return float(np.nanmax(dd)) if np.isfinite(dd).any() else 1.0
 
 
 def annual_return(equity: np.ndarray, n_days: int) -> float:
-    if n_days <= 0 or equity[0] <= 0:
+    if n_days <= 0 or equity.size == 0 or equity[0] <= 0:
         return 0.0
+    if equity[-1] <= 0:
+        return -1.0                     # wiped out
     return float((equity[-1] / equity[0]) ** (TRADING_DAYS / n_days) - 1.0)
 
 

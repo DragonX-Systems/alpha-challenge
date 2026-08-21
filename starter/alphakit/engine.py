@@ -103,7 +103,12 @@ def run(
     diags: list[dict] = []
 
     equity = nav
+    ruined_on = None
     for k, t in enumerate(range(first, last + 1)):
+        if ruined_on is not None:      # bust: flat and zero from here on
+            out_dates[k] = b.dates[t + 2]
+            out_sig[k] = b.dates[t]
+            continue
         ctx._advance(t)
         ctx._nav = equity
         ctx._weights = w_held
@@ -118,9 +123,9 @@ def run(
         e = t + 1  # execution day
         tradeable = (
             b.in_universe[t]
-            & np.isfinite(close[t])
-            & np.isfinite(vwap[e])
-            & np.isfinite(vwap[e + 1])
+            & np.isfinite(close[t]) & (close[t] > 0)
+            & np.isfinite(vwap[e]) & (vwap[e] > 0)
+            & np.isfinite(vwap[e + 1]) & (vwap[e + 1] > 0)
             & (b.adv20[t] >= constraints.min_adv_usd)
         )
         w_new, diag = constraints.project(target, tradeable, sector_onehot)
@@ -129,7 +134,9 @@ def run(
         cost_usd, _ = costs.trade_cost(trade, equity, b.spread_bps[e], b.adv20[e])
         equity -= cost_usd
 
-        r = np.nan_to_num(vwap_ret[e + 1], nan=0.0)
+        # posinf/neginf matter: the default nan_to_num maps inf to 1.8e308,
+        # which turns one bad bar into an astronomical P&L rather than an error.
+        r = np.nan_to_num(vwap_ret[e + 1], nan=0.0, posinf=0.0, neginf=0.0)
         gross_ret = float(w_new @ r)
         gross_pnl = equity * gross_ret
         fin = costs.financing(w_new, equity, b.borrow_bps[e], float(b.rf_daily[e + 1]))
@@ -149,10 +156,19 @@ def run(
         diag["date"] = pd.Timestamp(b.dates[t])
         diags.append(diag)
 
+        if new_equity <= 0:
+            ruined_on = b.dates[e + 1]
+            out_ret[k] = -1.0
+            equity, w_held = 0.0, np.zeros(b.N)
+            continue
+
         equity = new_equity
         w_held = w_new
 
-    equity_curve = nav * np.cumprod(1.0 + out_ret)
+    equity_curve = nav * np.cumprod(1.0 + np.clip(out_ret, -1.0, None))
+    if ruined_on is not None:
+        print(f"  ! strategy went bust on {str(ruined_on)[:10]}; "
+              f"flat from there", flush=True)
     return Result(
         name=strategy.name,
         dates=out_dates,

@@ -226,6 +226,52 @@ def test_nulls_actually_change_returns(bundle):
         assert not np.allclose(r0, r1)
 
 
+# ------------------------------------------------------- real-data hazards
+
+def test_zero_vwap_becomes_missing_not_infinite(bundle):
+    """Live feeds emit vwap=0 on no-trade days. That must not become an inf.
+
+    Regression: the first real bundle had ~93k zero-vwap bars. They produced
+    inf returns, np.nan_to_num mapped inf to 1.8e308, and the engine reported
+    -inf costs and nan metrics.
+    """
+    b = build_synthetic(n_names=20, n_years=2, seed=5)
+    b.prices["vwap"][100:105, 3] = 0.0
+    r = b.vwap_returns()
+    assert not np.isinf(r).any()
+    assert np.isnan(r[100:106, 3]).all()
+
+
+def test_engine_survives_a_corrupt_bar(bundle):
+    """One bad bar must not produce an astronomical P&L."""
+    b = build_synthetic(n_names=30, n_years=2, seed=6)
+    b.prices["vwap"][200, 5] = 0.0
+    res = run(EqualLongShort(), b, nav=1e8)
+    assert np.isfinite(res.returns).all()
+    assert np.isfinite(res.equity).all()
+    assert np.abs(res.returns).max() < 1.0
+    assert np.isfinite(res.costs_usd).all()
+
+
+def test_ruin_is_reported_not_propagated():
+    """A strategy that loses everything goes flat, it does not go to -inf."""
+    b = build_synthetic(n_names=30, n_years=2, seed=7)
+
+    class Suicidal(Strategy):
+        name = "suicidal"
+        warmup = 30
+
+        def on_day(self, ctx):
+            u = ctx.universe()
+            return {t: 0.03 for t in u[:20]}
+
+    b.prices["vwap"][300:, :] *= 0.001      # everything collapses 99.9%
+    res = run(Suicidal(), b, nav=1e8)
+    assert np.isfinite(res.returns).all()
+    assert np.isfinite(res.metrics["max_drawdown"])
+    assert res.metrics["ann_return"] >= -1.0
+
+
 # ---------------------------------------------------------------- metrics
 
 def test_sharpe_and_drawdown():

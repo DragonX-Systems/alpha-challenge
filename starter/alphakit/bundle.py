@@ -49,9 +49,14 @@ class Bundle:
         fills happen at vwap, so P&L must be measured vwap-to-vwap.
         """
         v = self.prices["vwap"]
+        # A non-positive VWAP is a no-trade day, not a price. Feeds emit 0 for
+        # these; dividing by one produces inf, which then poisons every
+        # downstream sum. Treat them as missing.
+        v = np.where(np.isfinite(v) & (v > 0), v, np.nan)
         out = np.full_like(v, np.nan)
-        out[1:] = v[1:] / v[:-1] - 1.0
-        return out
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out[1:] = v[1:] / v[:-1] - 1.0
+        return np.where(np.isfinite(out), out, np.nan)
 
     def sector_matrix(self) -> tuple[list[str], np.ndarray]:
         """(sector names, (N, S) one-hot) for fast sector-exposure checks."""

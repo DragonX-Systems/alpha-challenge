@@ -172,16 +172,36 @@ dies. **Build the cost model into your research loop on day one.**
 
 ---
 
-## The demo bundle
+## The data
 
-`--synthetic` is deterministic, offline, 250 names x 10 years, and contains a
-**planted** cross-sectional effect so the harness has something to find.
+Two bundles exist, and they are not interchangeable.
 
+**The graded bundle** is what you are scored on and what we ship you. It is
+built by [`scripts/build_real_bundle.py`](scripts/build_real_bundle.py) from
+Alpaca's SIP feed, and it is **survivorship-free**: delisted tickers are in it,
+with their real price history up to the delisting. Coverage is 2016-01-05
+onward — that is where the feed begins — with true session VWAP, ~6,000 names
+in the pool and ~1,500 in the point-in-time universe each day.
+
+Two of its fields are not measurements. `spread_bps` is a Corwin-Schultz
+estimate from daily high/low; `borrow_bps` is **modelled**, because we have no
+borrow feed. **Read [`docs/DATA.md`](docs/DATA.md) before you build anything
+that leans on either.** An edge that lives inside an estimated field is the
+fastest way to fail this challenge.
+
+**The demo bundle** (`--synthetic`) is deterministic, offline, 250 names x 10
+years, and contains a *planted* effect so the harness has something to find.
 Use it to check your plumbing. **Do not do research on it** — anything you
-discover in it you put there yourself. `--yfinance` builds a real panel from
-public data for exploratory work; it is survivorship-biased and its spreads
-and borrow rates are proxies. The graded bundle is the one we ship you:
-point-in-time, survivorship-free, real spreads, real borrow.
+discover in it, you put there yourself.
+
+```bash
+python scripts/build_bundle.py --synthetic --out data/demo        # plumbing
+python scripts/build_real_bundle.py --out data/bundle-v1          # the real thing
+```
+
+The real build needs `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` with SIP access and
+takes 30–60 minutes. You do not need to run it — you get the built bundle. It
+is in the repo so you can check that what we told you about the data is true.
 
 ---
 
