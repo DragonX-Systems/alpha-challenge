@@ -88,7 +88,7 @@ ourselves is worth fewer points to you than telling us.
 
 | Field | Source | Caveat |
 |---|---|---|
-| `sector` | FMP company profile | **Current** sector, not point-in-time. Reclassifications are not reflected. Minor for most work; it matters if your signal turns on sector changes. |
+| `sector` | Finnhub industry | **Current** industry, not point-in-time. Reclassifications are not reflected, and names with no profile are `Unknown`. Minor for most work; it matters if your signal turns on sector changes. |
 
 ---
 
@@ -143,9 +143,21 @@ entire thesis rests on is how a memo ends up unfalsifiable.
 python scripts/build_real_bundle.py --out data/bundle-v1
 ```
 
-Needs `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` with SIP data access, and
-optionally `FMP_API_KEY` for sectors. A full build takes roughly 30–60 minutes
-and produces a few hundred MB.
+Needs `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` with SIP data access. The bar
+download is the long pole — **1 to 5 hours** depending on how Alpaca is
+feeling — and every batch is cached, so a rerun resumes rather than starting
+over. It produces a few hundred MB.
+
+Sectors are a separate step, on purpose:
+
+```bash
+python scripts/enrich_sectors.py --bundle data/bundle-v1     # needs FINNHUB_API_KEY
+```
+
+The builder writes the bundle with `Unknown` sectors and this fills them in
+afterwards, resumably, from a cache. Metadata lookups against a rate-limited
+API have no business sitting between hours of downloading and the only write
+to disk.
 
 Candidates do not need to run this — you get the built bundle. It is here so
 you can check that what we told you about the data is true.

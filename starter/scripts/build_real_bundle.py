@@ -46,6 +46,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -73,7 +74,7 @@ PAGE_LIMIT = 10000
 _WARNED: set[str] = set()
 
 
-def _get(url: str, headers: dict | None = None, retries: int = 4):
+def _get(url: str, headers: dict | None = None, retries: int = 6):
     """GET with retries. Quiet on per-symbol 402/404; loud on anything else.
 
     An earlier version swallowed every 4xx and returned None, which turned a
@@ -100,10 +101,14 @@ def _get(url: str, headers: dict | None = None, retries: int = 4):
             if attempt == retries - 1:
                 raise
             time.sleep(1.5 * (attempt + 1))
-        except Exception:
+        except Exception as e:
+            # DNS/connection blips: back off hard rather than dying. A five
+            # hour download must not be lost to thirty seconds of bad network.
             if attempt == retries - 1:
-                raise
-            time.sleep(1.5 * (attempt + 1))
+                print(f"\n  ! network error, giving up on this call: {e}",
+                      file=sys.stderr)
+                return None
+            time.sleep(min(60, 5 * 2 ** attempt))
     return None
 
 
@@ -151,14 +156,33 @@ def fetch_symbols(hdr: dict) -> pd.DataFrame:
 # ----------------------------------------------------------------- bars
 
 def fetch_bars(symbols: list[str], hdr: dict, start: str, end: str,
-               batch: int = 100) -> dict[str, pd.DataFrame]:
-    """Daily bars for a list of symbols, following pagination."""
+               batch: int = 100, cache_dir: str = "data/.bars-cache") -> dict[str, pd.DataFrame]:
+    """Daily bars for a list of symbols, following pagination.
+
+    Each batch is cached to disk as it lands. This download is the expensive
+    part of the build — several hours — and losing all of it to one transient
+    failure at the end is not acceptable, so a rerun resumes where it stopped.
+    """
+    cache = Path(cache_dir)
+    cache.mkdir(parents=True, exist_ok=True)
     out: dict[str, list] = {}
     n_batches = (len(symbols) + batch - 1) // batch
     t0 = time.time()
+    resumed = 0
 
     for b in range(n_batches):
         chunk = symbols[b * batch:(b + 1) * batch]
+        cache_file = cache / f"batch_{b:04d}.json"
+        if cache_file.exists():
+            try:
+                for sym, bars in json.loads(cache_file.read_text()).items():
+                    out.setdefault(sym, []).extend(bars)
+                resumed += 1
+                continue
+            except Exception:
+                cache_file.unlink(missing_ok=True)
+
+        got: dict[str, list] = {}
         token = None
         while True:
             url = (f"{ALPACA_DATA}?symbols={','.join(chunk)}&timeframe=1Day"
@@ -170,10 +194,14 @@ def fetch_bars(symbols: list[str], hdr: dict, start: str, end: str,
             if not d:
                 break
             for sym, bars in (d.get("bars") or {}).items():
-                out.setdefault(sym, []).extend(bars)
+                got.setdefault(sym, []).extend(bars)
             token = d.get("next_page_token")
             if not token:
                 break
+
+        cache_file.write_text(json.dumps(got))
+        for sym, bars in got.items():
+            out.setdefault(sym, []).extend(bars)
 
         done = b + 1
         rate = done / max(time.time() - t0, 1e-9)
@@ -181,7 +209,7 @@ def fetch_bars(symbols: list[str], hdr: dict, start: str, end: str,
         print(f"  bars {done}/{n_batches} batches · {len(out)} symbols · "
               f"eta {eta/60:.1f} min", end="\r", flush=True)
 
-    print()
+    print(f"\n  {resumed}/{n_batches} batches came from cache")
     frames = {}
     for sym, bars in out.items():
         if len(bars) < 250:               # need a year to be useful
@@ -262,18 +290,57 @@ def pit_universe(adv20: np.ndarray, close: np.ndarray, top_n: int,
 
 # ------------------------------------------------------------- metadata
 
-def fetch_sectors(symbols: list[str], fmp_key: str) -> dict[str, str]:
+def fetch_sectors(symbols: list[str], fmp_key: str,
+                  cache_file: str = "data/.sectors.json",
+                  workers: int = 6) -> dict[str, str]:
+    """Sector per ticker, cached and parallel.
+
+    Never fatal: a name we cannot resolve becomes "Unknown" and the build goes
+    on. Sectors are metadata — losing a five hour download because a metadata
+    lookup hit a DNS error is exactly the failure this guards against.
+    """
     if not fmp_key:
         return {}
-    out, t0 = {}, time.time()
-    for i, sym in enumerate(symbols):
-        d = _get(f"{FMP}/profile?symbol={sym}&apikey={fmp_key}")
-        if d and isinstance(d, list) and d:
-            out[sym] = d[0].get("sector") or "Unknown"
-        if i % 50 == 0:
-            print(f"  sectors {i}/{len(symbols)} · {time.time()-t0:.0f}s",
-                  end="\r", flush=True)
-    print(f"  sectors resolved: {len(out)}/{len(symbols)}          ")
+
+    cache = Path(cache_file)
+    out: dict[str, str] = {}
+    if cache.exists():
+        try:
+            out = json.loads(cache.read_text())
+            print(f"  {len(out)} sectors from cache")
+        except Exception:
+            out = {}
+
+    todo = [s for s in symbols if s not in out]
+    if not todo:
+        return out
+
+    t0 = time.time()
+    done = 0
+
+    def one(sym: str) -> tuple[str, str]:
+        try:
+            d = _get(f"{FMP}/profile?symbol={sym}&apikey={fmp_key}")
+            if d and isinstance(d, list) and d:
+                return sym, (d[0].get("sector") or "Unknown")
+        except Exception:
+            pass
+        return sym, "Unknown"
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for sym, sec in pool.map(one, todo):
+            out[sym] = sec
+            done += 1
+            if done % 100 == 0:
+                rate = done / max(time.time() - t0, 1e-9)
+                print(f"  sectors {done}/{len(todo)} · eta "
+                      f"{(len(todo)-done)/max(rate,1e-9)/60:.1f} min",
+                      end="\r", flush=True)
+                cache.write_text(json.dumps(out))
+
+    cache.write_text(json.dumps(out))
+    known = sum(1 for v in out.values() if v != "Unknown")
+    print(f"  sectors resolved: {known}/{len(symbols)} known          ")
     return out
 
 
@@ -333,41 +400,50 @@ def build(out_dir: str, end: str, top_n: int, limit_symbols: int | None,
     in_universe = pit_universe(adv20, close, top_n)
     print(f"  universe: {in_universe.sum(axis=1).mean():.0f} names/day on average")
 
-    print("[5/6] sectors and the risk-free curve")
+    print("[5/6] risk-free curve, provisional save")
+    rf_daily = fetch_riskfree(index)
+
+    def assemble(sector_map: dict[str, str]) -> Bundle:
+        return Bundle(
+            dates=index.values.astype("datetime64[ns]"),
+            tickers=keep,
+            prices={"open": open_, "high": high, "low": low, "close": close,
+                    "vwap": vwap, "volume": volume, "trades": trades},
+            adv20=adv20,
+            spread_bps=spread_bps,
+            borrow_bps=borrow_bps,
+            in_universe=in_universe,
+            sector=np.array([sector_map.get(s, "Unknown") for s in keep], dtype=object),
+            rf_daily=rf_daily,
+            meta={
+                "source": "alpaca-sip + fmp + fred",
+                "built": pd.Timestamp.utcnow().isoformat(),
+                "coverage": f"{index[0].date()} → {index[-1].date()}",
+                "survivorship_free": True,
+                "delisted_names_included": int(pool.delisted.sum()),
+                "prices": "observed (split/dividend adjusted, true VWAP)",
+                "spread_bps": "ESTIMATED — Corwin-Schultz from daily high/low",
+                "borrow_bps": "MODELLED — no borrow feed; see docs/DATA.md",
+                "sector": "current sector, not point-in-time",
+                "universe": f"point-in-time top {top_n} by 20d ADV, price >= $3",
+            },
+        )
+
+    # Write once with no sectors, so hours of downloading survive whatever
+    # happens next. The enriched version overwrites this a few minutes later.
+    assemble({}).save(out_dir)
+    print(f"  provisional bundle written to {out_dir}")
+
+    print("[6/6] sectors")
     # Only names that reach the universe at some point need a sector — that is
     # a few thousand lookups instead of tens of thousands, and the ones we skip
     # are never tradeable anyway.
     ever = [tk for tk, seen in zip(keep, in_universe.any(axis=0)) if seen]
     print(f"  {len(ever)} of {len(keep)} names enter the universe at some point")
     sectors = {} if skip_sectors else fetch_sectors(ever, fmp_key)
-    sector = np.array([sectors.get(s, "Unknown") for s in keep], dtype=object)
-    rf_daily = fetch_riskfree(index)
 
-    print("[6/6] writing")
-    b = Bundle(
-        dates=index.values.astype("datetime64[ns]"),
-        tickers=keep,
-        prices={"open": open_, "high": high, "low": low, "close": close,
-                "vwap": vwap, "volume": volume, "trades": trades},
-        adv20=adv20,
-        spread_bps=spread_bps,
-        borrow_bps=borrow_bps,
-        in_universe=in_universe,
-        sector=sector,
-        rf_daily=rf_daily,
-        meta={
-            "source": "alpaca-sip + fmp + fred",
-            "built": pd.Timestamp.utcnow().isoformat(),
-            "coverage": f"{index[0].date()} → {index[-1].date()}",
-            "survivorship_free": True,
-            "delisted_names_included": int(pool.delisted.sum()),
-            "prices": "observed (split/dividend adjusted, true VWAP)",
-            "spread_bps": "ESTIMATED — Corwin-Schultz from daily high/low",
-            "borrow_bps": "MODELLED — no borrow feed; see docs/DATA.md",
-            "sector": "current sector, not point-in-time",
-            "universe": f"point-in-time top {top_n} by 20d ADV, price >= $3",
-        },
-    )
+    print("      writing final bundle")
+    b = assemble(sectors)
     b.save(out_dir)
     return b
 
