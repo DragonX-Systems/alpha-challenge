@@ -1,0 +1,523 @@
+<title>The Alpha Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,400&display=swap">
+
+<style>
+:root{
+  --paper:#F6F7F5;
+  --surface:#FFFFFF;
+  --surface-2:#EDEFEC;
+  --rule:#D6DAD5;
+  --rule-soft:#E4E7E2;
+  --ink:#15191B;
+  --ink-2:#3C4448;
+  --ink-3:#6B7479;
+  --accent:#0E5F5C;
+  --accent-soft:#D6E7E5;
+  --accent-ink:#0A4644;
+  --flag:#A32C1E;
+  --flag-soft:#F3DFDB;
+  --good:#2C6B45;
+  --shadow:0 1px 2px rgba(21,25,27,.05), 0 8px 24px -18px rgba(21,25,27,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1214;
+    --surface:#151A1C;
+    --surface-2:#1B2124;
+    --rule:#2A3235;
+    --rule-soft:#222A2D;
+    --ink:#E6EAE9;
+    --ink-2:#B3BCBA;
+    --ink-3:#7E8A88;
+    --accent:#5FC7BF;
+    --accent-soft:#17332F;
+    --accent-ink:#8FDBD4;
+    --flag:#E08878;
+    --flag-soft:#33201C;
+    --good:#7FC49B;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1214;
+  --surface:#151A1C;
+  --surface-2:#1B2124;
+  --rule:#2A3235;
+  --rule-soft:#222A2D;
+  --ink:#E6EAE9;
+  --ink-2:#B3BCBA;
+  --ink-3:#7E8A88;
+  --accent:#5FC7BF;
+  --accent-soft:#17332F;
+  --accent-ink:#8FDBD4;
+  --flag:#E08878;
+  --flag-soft:#33201C;
+  --good:#7FC49B;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16.5px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 120px;}
+
+/* ---------- masthead ---------- */
+.mast{
+  padding:clamp(44px,7vw,84px) 0 0;
+  border-bottom:1px solid var(--rule);
+}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;
+}
+h1{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-weight:600;
+  font-size:clamp(38px,6.4vw,68px);
+  line-height:1.02;
+  letter-spacing:-.02em;
+  margin:.28em 0 .18em;
+  text-wrap:balance;
+}
+.lede{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-size:clamp(17px,2.1vw,21px);
+  font-style:italic;
+  color:var(--ink-2);
+  max-width:60ch;
+  margin:0 0 1.6em;
+}
+.specstrip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+  gap:1px;
+  background:var(--rule-soft);
+  border-top:1px solid var(--rule-soft);
+  margin-bottom:-1px;
+}
+.spec{background:var(--paper);padding:14px 16px 18px;}
+.spec dt{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:5px;
+}
+.spec dd{
+  margin:0;font-weight:600;font-size:15px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- section scaffold ---------- */
+section{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  padding:clamp(38px,5.5vw,64px) 0;
+  border-bottom:1px solid var(--rule-soft);
+}
+@media (min-width:900px){
+  section{grid-template-columns:132px minmax(0,1fr);gap:32px;}
+  .rail{position:sticky;top:26px;align-self:start;}
+}
+.rail{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.rail b{display:block;color:var(--accent);font-size:20px;letter-spacing:0;font-weight:600;margin-bottom:2px;}
+.body{min-width:0;max-width:70ch;}
+h2{
+  font-family:"IBM Plex Serif",Georgia,serif;
+  font-size:clamp(24px,3.1vw,32px);
+  font-weight:600;letter-spacing:-.015em;line-height:1.15;
+  margin:0 0 .5em;text-wrap:balance;
+}
+h3{
+  font-size:16px;font-weight:600;margin:2em 0 .5em;
+  letter-spacing:-.005em;
+}
+h3 .num{font-family:"IBM Plex Mono",monospace;color:var(--ink-3);margin-right:.5em;font-size:14px;}
+p{margin:0 0 1.05em;color:var(--ink-2);}
+.body > p:first-of-type{color:var(--ink);}
+strong{color:var(--ink);font-weight:600;}
+ul,ol{margin:0 0 1.15em;padding-left:1.25em;color:var(--ink-2);}
+li{margin-bottom:.42em;}
+li::marker{color:var(--ink-3);}
+a{color:var(--accent);}
+code{
+  font-family:"IBM Plex Mono",monospace;font-size:.87em;
+  background:var(--surface-2);padding:.12em .38em;border-radius:3px;
+  color:var(--ink);
+}
+pre{
+  font-family:"IBM Plex Mono",monospace;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-left:2px solid var(--accent);
+  border-radius:4px;
+  padding:16px 18px;
+  font-size:13px;line-height:1.62;
+  overflow-x:auto;
+  margin:0 0 1.3em;
+  color:var(--ink-2);
+  box-shadow:var(--shadow);
+}
+pre code{background:none;padding:0;font-size:inherit;}
+pre .c{color:var(--ink-3);font-style:italic;}
+pre .k{color:var(--accent);font-weight:500;}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:0 0 1.4em;border:1px solid var(--rule);border-radius:4px;background:var(--surface);box-shadow:var(--shadow);}
+table{border-collapse:collapse;width:100%;font-size:14.5px;}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--rule-soft);vertical-align:top;}
+thead th{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--rule);
+  white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:none;}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);}
+td.seen{font-family:"IBM Plex Mono",monospace;font-size:12.5px;}
+
+/* ---------- callouts ---------- */
+.note{
+  background:var(--accent-soft);
+  border:1px solid transparent;
+  border-radius:4px;
+  padding:16px 18px;
+  margin:0 0 1.4em;
+  font-size:15px;
+  color:var(--ink);
+}
+.note p:last-child{margin-bottom:0;}
+.note p{color:var(--ink);}
+.note .tag{
+  display:block;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent-ink);font-weight:600;margin-bottom:6px;
+}
+.danger{background:var(--flag-soft);}
+.danger .tag{color:var(--flag);}
+.danger ul{margin-bottom:0;color:var(--ink);}
+
+/* ---------- scoring bars ---------- */
+.score{list-style:none;padding:0;margin:0 0 1.2em;display:flex;flex-direction:column;gap:2px;}
+.score li{
+  display:grid;grid-template-columns:1fr 46px;gap:14px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule-soft);margin:0;
+}
+.score .lbl{font-size:14.5px;color:var(--ink-2);}
+.score .lbl em{font-style:normal;color:var(--ink);font-weight:600;}
+.score .pct{
+  font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+  text-align:right;font-size:14px;font-weight:600;color:var(--ink);
+}
+.score .bar{grid-column:1/-1;height:5px;border-radius:2px;background:var(--surface-2);overflow:hidden;}
+.score .bar i{display:block;height:100%;background:var(--accent);border-radius:2px;}
+.score .bar i.alt{background:var(--ink-3);}
+
+/* ---------- misc ---------- */
+.chip{
+  display:inline-block;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;
+  padding:2px 7px;border-radius:3px;
+  background:var(--accent-soft);color:var(--accent-ink);
+}
+.chip.no{background:var(--flag-soft);color:var(--flag);}
+.chip.yes{background:var(--accent-soft);color:var(--accent-ink);}
+footer{
+  padding:44px 0 0;color:var(--ink-3);font-size:14px;
+}
+footer p{color:var(--ink-3);}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">Take-home · Quant / Algo-Trading Engineer</div>
+  <h1>The Alpha Challenge</h1>
+  <p class="lede">Find a real edge, prove it is real, and tell us honestly how strong it is. Two of those three are the hard part.</p>
+  <dl class="specstrip">
+    <div class="spec"><dt>Time budget</dt><dd>15–25 hrs</dd></div>
+    <div class="spec"><dt>Window</dt><dd>7 days</dd></div>
+    <div class="spec"><dt>Scored on</dt><dd>Held-out data</dd></div>
+    <div class="spec"><dt>P&amp;L weight</dt><dd>35% of score</dd></div>
+    <div class="spec"><dt>Next stage</dt><dd>45-min review</dd></div>
+  </dl>
+</header>
+
+<section>
+  <div class="rail"><b>00</b>Read first</div>
+  <div class="body">
+    <h2>What this actually tests</h2>
+    <p>We are not testing whether you can write a backtest. Anyone — you, us, an LLM — can write a backtest in an afternoon. We are testing whether you can find a repeatable edge, prove it is real, and be calibrated about how strong it is.</p>
+    <p>Three things make this hard, and all three are deliberate:</p>
+    <ol>
+      <li><strong>You never see the data we score you on.</strong> You research on a fixed historical window. We run your code, unmodified, on a held-out window <em>and</em> on a forward window that did not exist when you submitted.</li>
+      <li><strong>You must predict your own out-of-sample performance before you see it.</strong> Overstating it costs more points than a mediocre-but-honest result.</li>
+      <li><strong>We run adversarial null tests on your strategy.</strong> A strategy that makes money on shuffled returns is not a strategy — it is a bug, or a fit to microstructure artifacts, and it is scored as one.</li>
+    </ol>
+    <p>Use whatever tools you like. We assume you will use AI assistance and we don't mind. But you will defend every line and every decision in a live review, and the scoring is built so a confident wrong answer ranks below an honest weak one.</p>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>01</b>The task</div>
+  <div class="body">
+    <h2>Build a market-neutral equity strategy</h2>
+    <p>On a US equity universe, generate risk-adjusted returns <strong>net of realistic costs</strong>, and produce evidence that the edge is economically real rather than statistically lucky.</p>
+    <p>Any signal family is fair game: cross-sectional, time-series, event-driven, microstructure, fundamental, alternative data you construct yourself from the raw files — or something we haven't thought of. You may not use data outside the provided bundle.</p>
+
+    <h3>Hard gates — fail any one and you are not ranked</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Gate</th><th>Threshold</th></tr></thead>
+        <tbody>
+          <tr><td>Net Sharpe, holdout window</td><td class="n">≥ 0.8</td></tr>
+          <tr><td>Net Sharpe, forward window</td><td class="n">&gt; 0</td></tr>
+          <tr><td>Max drawdown, holdout</td><td class="n">≤ 15%</td></tr>
+          <tr><td>Annualised turnover</td><td class="n">≤ 4000%</td></tr>
+          <tr><td>Gated null Sharpe (§06)</td><td class="n">|S| ≤ 0.35, mean of 5 seeds</td></tr>
+          <tr><td>Deterministic re-run</td><td class="n">bit-identical P&amp;L</td></tr>
+          <tr><td>Runtime, 4 vCPU / 8 GB, offline</td><td class="n">≤ 25 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These are set so roughly the top third of submissions clear them. Clear them all and you are competitive. Clear them with a <em>simple</em> strategy and a <em>good explanation</em> and you are near the top.</p>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>02</b>Constraints</div>
+  <div class="body">
+    <h2>Portfolio and execution</h2>
+    <p>Your strategy emits target portfolio weights each day. The harness enforces the rest — you do not model costs yourself, and you cannot opt out of them.</p>
+    <ul>
+      <li><strong>Gross exposure</strong> ≤ 2.0 · sum of |w|</li>
+      <li><strong>Net exposure</strong> ∈ [−0.10, +0.10] — you cannot be paid for market beta</li>
+      <li><strong>Per-name weight</strong> |wᵢ| ≤ 3%</li>
+      <li><strong>Sector net exposure</strong> |Σw within a GICS sector| ≤ 10%</li>
+      <li><strong>Base NAV</strong> $100M, fixed. No leverage on cash.</li>
+      <li>Names with ADV &lt; $5M are rejected by the harness</li>
+    </ul>
+
+    <h3>Fills</h3>
+    <p>Weights emitted after the close of day <em>t</em> execute at day <em>t+1</em>'s VWAP; P&amp;L then accrues VWAP(t+1) → VWAP(t+2). You never trade on the print you predicted from, and there is no intraday trading. Returns are reported <strong>excess of the risk-free rate</strong>, so an empty book earns exactly zero — sitting in cash manufactures no Sharpe.</p>
+
+    <h3>Cost model, applied by the harness</h3>
+<pre><code>cost_bps = 1.0                                <span class="c"># commission</span>
+         + 0.5 * quoted_spread_bps[i, t]      <span class="c"># half-spread</span>
+         + 12.0 * sqrt(participation)         <span class="c"># square-root impact</span>
+
+participation = trade_notional / ADV_20d</code></pre>
+    <p>Shorts pay borrow from <code>borrow_rates.parquet</code> — real hard-to-borrow names are expensive, which kills a lot of naive short-side alpha. Cash earns the provided risk-free rate; short proceeds earn nothing.</p>
+
+    <h3>Capacity</h3>
+    <p>We re-run your strategy at $10M, $100M and $500M. A strategy whose Sharpe collapses by $100M is a small-capacity strategy, which is fine — but you must <strong>say so</strong> in your memo. Claiming capacity you don't have is a calibration penalty.</p>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>03</b>Data</div>
+  <div class="body">
+    <h2>One bundle, point-in-time throughout</h2>
+    <p><code>alphachallenge-data-v1/</code>, roughly 14 GB, delivered as a signed download link.</p>
+<pre><code><span class="k">prices/</span>        daily OHLCV + VWAP, adjusted AND raw, 1998-01-01 → research end.
+              Survivorship-bias-free: delisted names included, with reason
+              and final price.
+<span class="k">universe/</span>      daily point-in-time membership, ADV, market cap, GICS sector, venue
+<span class="k">spreads/</span>       daily time-weighted quoted spread, bps
+<span class="k">borrow/</span>        daily borrow rates + utilisation
+<span class="k">fundamentals/</span>  quarterly financials, stamped by filing datetime — not period end
+<span class="k">estimates/</span>     analyst estimates and revisions, PIT-stamped
+<span class="k">events/</span>        earnings dates/times, splits, index adds/drops, M&amp;A, 8-K item codes
+<span class="k">macro/</span>         risk-free curve, VIX, sector ETFs, FF5 + momentum factor returns</code></pre>
+    <p>Every table carries a point-in-time stamp. If you use a fundamental value before its <code>filing_datetime</code>, that is lookahead, and the harness will catch it.</p>
+
+    <h3>Windows</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Window</th><th>Dates</th><th>You see it?</th></tr></thead>
+        <tbody>
+          <tr><td>Research</td><td class="n">1998-01-01 → 2019-12-31</td><td class="seen"><span class="chip yes">Yes</span></td></tr>
+          <tr><td>Validation</td><td class="n">2020-01-01 → 2021-12-31</td><td class="seen"><span class="chip yes">Yes</span> — but read on</td></tr>
+          <tr><td><strong>Holdout</strong></td><td class="n">2022-01-01 → submission</td><td class="seen"><span class="chip no">No</span></td></tr>
+          <tr><td><strong>Forward</strong></td><td class="n">submission → +30 days</td><td class="seen"><span class="chip no">Doesn't exist yet</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">The validation trap</span>
+      <p>Validation is visible on purpose. Tune on it until it shines and your holdout number falls off a cliff, taking your calibration score with it. Using it as a genuine out-of-sample check exactly once, and saying so, is the correct move. Tell us in your log how many times you looked.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>04</b>Interface</div>
+  <div class="body">
+    <h2>One class, one method</h2>
+    <p>The <a href="https://github.com/DragonX-Systems/alpha-challenge">starter kit</a> ships the harness, a runnable baseline, a synthetic bundle generator and 23 tests. <code>pip install -e .</code>, then <code>python -m alphakit.cli selfcheck</code> runs every check we run on our side. Implement one class:</p>
+<pre><code><span class="c"># submission/strategy.py</span>
+<span class="k">from</span> alphakit <span class="k">import</span> Strategy, Context
+
+<span class="k">class</span> Submission(Strategy):
+    name = "cross_sectional_reversal_v3"
+
+    <span class="k">def</span> setup(self, ctx: Context) -> None:
+        <span class="c">"""Called once. Fit or load anything you need from ctx.history(...),
+        which is restricted to data strictly before ctx.start_date."""</span>
+
+    <span class="k">def</span> on_day(self, ctx: Context) -> dict[str, float]:
+        <span class="c">"""Called once per trading day, after the close.
+
+        ctx exposes ONLY data with timestamp &lt;= ctx.now. Indexing past
+        ctx.now raises LookaheadError.
+
+        Return: {ticker: target_weight}. Missing tickers => weight 0.
+        """</span></code></pre>
+    <p><code>Context</code> gives you <code>ctx.now</code>, <code>ctx.universe()</code>, <code>ctx.bars(field, lookback)</code>, <code>ctx.fundamentals(…)</code>, <code>ctx.events(…)</code>, <code>ctx.positions</code>, <code>ctx.nav</code>. Full API in <code>alphakit/README.md</code>.</p>
+
+    <h3>Environment</h3>
+    <p>Python 3.12, offline container. Available: <code>numpy</code>, <code>pandas</code>, <code>polars</code>, <code>scipy</code>, <code>scikit-learn</code>, <code>statsmodels</code>, <code>numba</code>, <code>pyarrow</code>, <code>lightgbm</code>. Anything else must be pinned and vendored — if it doesn't install offline, you fail the runtime gate. <strong>No network calls at any point.</strong> Models fitted during research may be committed under <code>submission/artifacts/</code> (≤ 200 MB) and loaded in <code>setup()</code>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>05</b>Deliverables</div>
+  <div class="body">
+    <h2>What you send us</h2>
+<pre><code>submission/
+  strategy.py           the graded artifact
+  artifacts/            fitted params / models, if any
+  requirements.txt
+  forecast.yaml         required — see below
+  MEMO.md               max 2000 words
+  RESEARCH_LOG.md
+  research/             your actual notebooks and scripts, however messy
+  .git/                 full history — do not squash</code></pre>
+
+    <h3><span class="num">5.1</span> forecast.yaml — predeclare your results</h3>
+    <p>Before you submit, and without ever seeing the holdout, predict what your own strategy will do:</p>
+<pre><code><span class="k">holdout:</span>
+  net_sharpe:      {point: 1.15, lo80: 0.55, hi80: 1.70}
+  max_drawdown:    {point: 0.09, lo80: 0.05, hi80: 0.16}
+  ann_turnover:    {point: 12.0, lo80: 9.0,  hi80: 16.0}
+  hit_rate:        {point: 0.53, lo80: 0.51, hi80: 0.55}
+  sharpe_at_500m:  {point: 0.40, lo80: 0.00, hi80: 0.90}
+<span class="k">forward_30d:</span>
+  return_sign_prob: 0.58     <span class="c"># P(forward return &gt; 0)</span>
+<span class="k">degradation_note:</span> |
+  One paragraph: why you expect holdout to differ from research, and by how much.</code></pre>
+    <p>Scored with interval loss. <strong>Narrow-and-right beats wide-and-safe; wide-and-safe beats narrow-and-wrong by a wide margin.</strong> This is the single most informative file in the submission.</p>
+
+    <h3><span class="num">5.2</span> MEMO.md — the insight</h3>
+    <p>Not a report of what you built. An argument for why the edge exists and <em>who is on the other side of the trade</em>. Required:</p>
+    <ol>
+      <li><strong>The mechanism.</strong> What structural fact — a constraint, a mandate, a fee, a behavioural bias, a settlement rule, an index-rebalance mechanic — creates this mispricing? Name the counterparty and why they are willing to lose.</li>
+      <li><strong>Evidence it is that mechanism</strong> and not something else. At least one test that would come out <em>differently</em> if your explanation were wrong. "The signal works" is not evidence for why.</li>
+      <li><strong>Your best attempt to kill it.</strong> Subsample by regime, by market-cap decile, by year. Every real edge breaks somewhere. If yours doesn't, you haven't looked hard enough — and we will find it.</li>
+      <li><strong>Decay.</strong> Is the edge weaker post-2015 than pre-2008? Show the plot. If it's flat, explain why arbitrage capital hasn't competed it away.</li>
+      <li><strong>What would make you turn it off.</strong> A concrete, monitorable kill criterion.</li>
+    </ol>
+
+    <h3><span class="num">5.3</span> RESEARCH_LOG.md</h3>
+    <p>Chronological. Include:</p>
+    <ul>
+      <li><strong>At least three hypotheses you killed</strong>, with the number that killed them. Killed hypotheses score positively.</li>
+      <li>Every time you looked at the validation window, and why.</li>
+      <li>Where you used AI assistance — and specifically <strong>one case where it gave you a plausible answer that was wrong</strong>, how you caught it, and what the correct answer was. "I didn't use AI" is a fine answer if true. "AI wrote it and it worked" scores zero here.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>06</b>Evaluation</div>
+  <div class="body">
+    <h2>How we score it</h2>
+    <p>We run your <code>strategy.py</code> unmodified in a sealed container. You do not get to re-run it.</p>
+
+    <h3>Adversarial null tests</h3>
+    <p>We re-run your identical code against synthetic datasets built from the real one. Each destroys one thing a real edge depends on and leaves everything else — calendar, volume, spreads, borrow, universe, price levels — untouched.</p>
+    <ul>
+      <li><strong><code>time_bootstrap</code></strong> <span class="chip yes">gated</span> — each name's returns resampled i.i.d. over time. Kills momentum, reversal, vol timing, seasonality. We bootstrap rather than permute deliberately: a permutation holds each name's total return fixed, which induces a small negative autocorrelation that a reversal strategy will happily monetise — an artifact in the null, not in your code.</li>
+      <li><strong><code>daily_reshuffle</code></strong> <span class="chip yes">gated</span> — returns permuted across names within each day. The market's own daily move, its dispersion and its vol clustering all survive; only the link between a name's history and its own future is cut. Nothing that predicts a name's return survives this.</li>
+      <li><strong><code>cross_name</code></strong> <span class="chip no">diagnostic</span> — whole return series permuted against ticker metadata. A price-only strategy is invariant to this by construction and could not pass a gate on it; the number is informative only if your signal uses ticker-attached characteristics.</li>
+    </ul>
+    <p>A real edge produces roughly zero on the gated nulls. A strategy that <em>survives</em> them is fitting calendar artifacts, cost-model quirks, or the harness itself. We have seen submissions that quietly did exactly that.</p>
+    <p>Two measurement details, because they change the number. Nulls are scored on <strong>gross</strong> returns: on a dataset with no edge you earn nothing and still pay costs, so a high-turnover book posts a large <em>negative</em> net Sharpe on every null — that is cost drag, not evidence. And a single draw carries roughly 0.3 of noise on a ten-year annualised Sharpe, the size of the gate itself, so every null is averaged over 5 seeds.</p>
+
+    <h3>Lookahead audit</h3>
+    <p>We build a panel bit-identical to the real one up to some row and scrambled after it, then confirm your weights on every signal date at or before that row are unchanged — a strategy that cannot see the future cannot notice that the future changed. Repeated at six cut points, because a strategy peeking <em>h</em> days ahead only diverges within <em>h</em> days of the boundary. Plus an AST scan for network imports, raw file reads and reaching into <code>Context</code> internals, and a human reading the diff.</p>
+
+    <h3>Regime slices</h3>
+    <p>2008–09 · March 2020 · January 2021 · the 2022 rate shock · 2024–2026.</p>
+
+    <h3>Weights</h3>
+    <ul class="score">
+      <li><span class="lbl"><em>Holdout risk-adjusted return</em> — deflated Sharpe, penalised by declared trials</span><span class="pct">25%</span><span class="bar"><i style="width:25%"></i></span></li>
+      <li><span class="lbl"><em>Calibration</em> — interval loss vs forecast.yaml</span><span class="pct">20%</span><span class="bar"><i style="width:20%"></i></span></li>
+      <li><span class="lbl"><em>MEMO.md</em> — quality of the insight and the falsification attempt</span><span class="pct">25%</span><span class="bar"><i style="width:25%"></i></span></li>
+      <li><span class="lbl"><em>Forward window</em> — live-ish performance after submission</span><span class="pct">10%</span><span class="bar"><i class="alt" style="width:10%"></i></span></li>
+      <li><span class="lbl"><em>Code quality</em> — readability, determinism, tests, structure</span><span class="pct">10%</span><span class="bar"><i class="alt" style="width:10%"></i></span></li>
+      <li><span class="lbl"><em>Research log</em> — rigour, honesty, killed hypotheses</span><span class="pct">10%</span><span class="bar"><i class="alt" style="width:10%"></i></span></li>
+    </ul>
+    <div class="note">
+      <span class="tag">Note what that adds up to</span>
+      <p><strong>55% of the score is not your P&amp;L.</strong> A candidate with Sharpe 1.4, a hand-wavy memo and a forecast of "Sharpe 2.5" loses to a candidate with Sharpe 0.9 who predicted 0.9, explained precisely why the edge exists, and showed us where it breaks.</p>
+    </div>
+
+    <div class="note danger">
+      <span class="tag">Instant disqualifiers</span>
+      <ul>
+        <li>Any hardcoded date, ticker list, or branch that behaves differently in the holdout period</li>
+        <li>Reading files outside the bundle, or any network access</li>
+        <li>Non-deterministic P&amp;L</li>
+        <li>A <code>forecast.yaml</code> written after inspecting anything holdout-adjacent — git history shows this</li>
+        <li>Numbers in the memo that don't reproduce from your own <code>research/</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>07</b>After</div>
+  <div class="body">
+    <h2>What happens next</h2>
+    <p>Every ranked submission gets a scorecard: your holdout curve, your null-test results, your calibration loss, and where you sat against the field. You get that whether or not we move forward.</p>
+    <p>Top candidates are invited to a <strong>45-minute review session</strong>. We walk your code and your memo together, and we push hard on the weakest claim in it — the subsample where the edge breaks, the assumption the cost model is carrying, the number in your forecast you were least sure of.</p>
+    <p>We are not testing recall, and there is nothing to revise for. We are testing whether the understanding in your memo is actually yours.</p>
+  </div>
+</section>
+
+<section>
+  <div class="rail"><b>08</b>Guidance</div>
+  <div class="body">
+    <h2>Honest advice before you start</h2>
+    <ul>
+      <li><strong>Simple wins here.</strong> The scoring is built so a well-understood two-factor strategy beats a 400-feature boosted model nobody can explain. If you can't say who is on the other side of the trade, don't submit it.</li>
+      <li><strong>Cost model first.</strong> Most failed submissions had real gross alpha and no net alpha. Put costs in your research loop on day one, not day six.</li>
+      <li><strong>Budget roughly 40 / 30 / 30</strong> across finding a signal, trying to destroy it, and writing the memo. Candidates who spend 90% on modelling reliably rank in the bottom half.</li>
+      <li><strong>Partial is fine.</strong> A submission that clears the gates modestly, with an excellent memo and a tight forecast, ranks well. One that fails a gate but ships an outstanding memo still gets read.</li>
+    </ul>
+    <footer>
+      <p>Questions to <code>&lt;hiring-email&gt;</code>. We answer clarifications about the harness and the data. We do not answer questions about what strategy to build.</p>
+    </footer>
+  </div>
+</section>
+
+</div>

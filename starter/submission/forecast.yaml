@@ -1,0 +1,30 @@
+# Predeclare your out-of-sample results BEFORE you submit.
+#
+# You have never seen the holdout window. That is the point: this file is a
+# forecast, and it is scored as one, with interval loss. Narrow-and-right beats
+# wide-and-safe; wide-and-safe beats narrow-and-wrong by a wide margin.
+#
+# Fill in every field. `lo80`/`hi80` are your 80% interval: you expect the
+# realised value to land inside it 4 times out of 5.
+
+strategy_name: baseline_xs_reversal_5d
+
+# Total number of distinct configurations you evaluated during research —
+# every parameter set, every feature variant, every universe cut. Count
+# honestly; we deflate your Sharpe by this number, and git history shows it.
+n_trials: 1
+
+holdout:
+  net_sharpe:      {point: 0.00, lo80: 0.00, hi80: 0.00}
+  max_drawdown:    {point: 0.00, lo80: 0.00, hi80: 0.00}
+  ann_turnover:    {point: 0.0,  lo80: 0.0,  hi80: 0.0}
+  hit_rate:        {point: 0.00, lo80: 0.00, hi80: 0.00}
+  sharpe_at_500m:  {point: 0.00, lo80: 0.00, hi80: 0.00}
+
+forward_30d:
+  return_sign_prob: 0.50    # P(forward 30-day return > 0)
+
+degradation_note: |
+  One paragraph. Why do you expect the holdout to differ from your research
+  window, and by how much? Name the specific mechanism — regime, crowding,
+  cost sensitivity, sample size — not "out-of-sample is always worse".

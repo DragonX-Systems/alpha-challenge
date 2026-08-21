@@ -1,0 +1,282 @@
+<title>Quantitative Trading Intern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,400&display=swap">
+
+<style>
+:root{
+  --paper:#F6F7F5;
+  --surface:#FFFFFF;
+  --surface-2:#EDEFEC;
+  --rule:#D6DAD5;
+  --rule-soft:#E4E7E2;
+  --ink:#15191B;
+  --ink-2:#3C4448;
+  --ink-3:#6B7479;
+  --accent:#0E5F5C;
+  --accent-soft:#D6E7E5;
+  --accent-ink:#0A4644;
+  --flag:#A32C1E;
+  --flag-soft:#F3DFDB;
+  --shadow:0 1px 2px rgba(21,25,27,.05), 0 8px 24px -18px rgba(21,25,27,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1214; --surface:#151A1C; --surface-2:#1B2124;
+    --rule:#2A3235; --rule-soft:#222A2D;
+    --ink:#E6EAE9; --ink-2:#B3BCBA; --ink-3:#7E8A88;
+    --accent:#5FC7BF; --accent-soft:#17332F; --accent-ink:#8FDBD4;
+    --flag:#E08878; --flag-soft:#33201C;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1214; --surface:#151A1C; --surface-2:#1B2124;
+  --rule:#2A3235; --rule-soft:#222A2D;
+  --ink:#E6EAE9; --ink-2:#B3BCBA; --ink-3:#7E8A88;
+  --accent:#5FC7BF; --accent-soft:#17332F; --accent-ink:#8FDBD4;
+  --flag:#E08878; --flag-soft:#33201C;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16.5px;line-height:1.62;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 110px;}
+
+/* masthead */
+.mast{padding:clamp(44px,7vw,80px) 0 0;border-bottom:1px solid var(--rule);}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;
+}
+h1{
+  font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;
+  font-size:clamp(36px,6vw,60px);line-height:1.03;letter-spacing:-.02em;
+  margin:.3em 0 .2em;text-wrap:balance;
+}
+.lede{
+  font-family:"IBM Plex Serif",Georgia,serif;font-style:italic;
+  font-size:clamp(17px,2.1vw,20px);color:var(--ink-2);margin:0 0 1.7em;
+}
+.specstrip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--rule-soft);border-top:1px solid var(--rule-soft);
+  margin-bottom:-1px;
+}
+.spec{background:var(--paper);padding:14px 16px 18px;}
+.spec dt{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px;
+}
+.spec dd{margin:0;font-weight:600;font-size:15px;}
+
+/* sections */
+section{padding:clamp(34px,5vw,54px) 0;border-bottom:1px solid var(--rule-soft);}
+h2{
+  font-family:"IBM Plex Serif",Georgia,serif;font-size:clamp(23px,3vw,30px);
+  font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0 0 .55em;
+  text-wrap:balance;
+}
+h3{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  margin:2em 0 .7em;
+}
+p{margin:0 0 1.05em;color:var(--ink-2);}
+section > p:first-of-type{color:var(--ink);}
+strong{color:var(--ink);font-weight:600;}
+ul{margin:0 0 1.2em;padding-left:1.2em;color:var(--ink-2);}
+li{margin-bottom:.5em;}
+li::marker{color:var(--ink-3);}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px;}
+code{
+  font-family:"IBM Plex Mono",monospace;font-size:.87em;
+  background:var(--surface-2);padding:.12em .38em;border-radius:3px;color:var(--ink);
+}
+
+/* the challenge callout */
+.challenge{
+  display:block;background:var(--surface);border:1px solid var(--rule);
+  border-left:2px solid var(--accent);border-radius:4px;
+  padding:20px 22px;margin:1.5em 0;text-decoration:none;color:inherit;
+  box-shadow:var(--shadow);transition:border-color .15s ease;
+}
+.challenge:hover,.challenge:focus-visible{border-color:var(--accent);}
+.challenge .tag{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--accent-ink);font-weight:600;
+}
+.challenge .name{
+  font-family:"IBM Plex Serif",Georgia,serif;font-size:21px;font-weight:600;
+  margin:.3em 0 .35em;color:var(--ink);
+}
+.challenge .url{
+  font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);
+  word-break:break-all;
+}
+.challenge p{font-size:14.5px;margin:.5em 0 .7em;}
+
+/* process */
+ol.process{list-style:none;counter-reset:step;padding:0;margin:0 0 1.2em;}
+ol.process > li{
+  counter-increment:step;position:relative;padding:0 0 20px 46px;margin:0;
+  border-left:1px solid var(--rule);margin-left:13px;
+}
+ol.process > li:last-child{border-left-color:transparent;padding-bottom:0;}
+ol.process > li::before{
+  content:counter(step);position:absolute;left:-13px;top:0;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--rule);color:var(--ink-2);
+  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+  display:grid;place-items:center;
+}
+ol.process b{display:block;color:var(--ink);margin-bottom:.15em;}
+ol.process p{font-size:15px;margin:0 0 .6em;}
+
+.note{
+  background:var(--accent-soft);border-radius:4px;padding:16px 18px;
+  margin:0 0 1.3em;font-size:15px;color:var(--ink);
+}
+.note p{color:var(--ink);margin:0;}
+footer{padding:40px 0 0;color:var(--ink-3);font-size:14px;}
+footer p{color:var(--ink-3);}
+
+/* ---------- print ---------- */
+@media print{
+  :root{
+    --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F1F3F0;
+    --rule:#C9CEC7; --rule-soft:#DFE3DD;
+    --ink:#15191B; --ink-2:#3C4448; --ink-3:#6B7479;
+    --accent:#0E5F5C; --accent-soft:#E7F0EF; --accent-ink:#0A4644;
+    --flag:#A32C1E; --flag-soft:#F7E9E6;
+    --shadow:none;
+  }
+  @page{margin:16mm 0;}
+  body{font-size:10.5pt;line-height:1.5;background:#fff;}
+  .wrap{max-width:none;padding:0 18mm 0;}
+  .mast{padding-top:0;}
+  h1{font-size:30pt;}
+  .lede{font-size:12pt;}
+  h2{font-size:15pt;}
+  section{padding:18px 0;}
+  h2{break-after:avoid;}
+  .challenge,.note,ol.process > li{break-inside:avoid;}
+  .challenge{border-left-width:3px;}
+  a{color:var(--accent-ink);}
+}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">DragonX Systems · Internship</div>
+  <h1>Quantitative Trading Intern</h1>
+  <p class="lede">Take one signal idea from "this might be real" to "here is the evidence, and here is what would make me turn it off."</p>
+  <dl class="specstrip">
+    <div class="spec"><dt>Location · on-site</dt><dd>Greater Delhi Area</dd></div>
+    <div class="spec"><dt>Duration</dt><dd>4 months</dd></div>
+    <div class="spec"><dt>Hours</dt><dd>Full-time</dd></div>
+    <div class="spec"><dt>Finance background</dt><dd>Not required</dd></div>
+  </dl>
+</header>
+
+<section>
+  <h2>The short version</h2>
+  <p>We run a systematic equity book. Over your internship you will own one research question end to end, with a mentor, and present the result — positive or negative — to the whole team at the end.</p>
+  <p>You will not be fetching data for someone else's model.</p>
+  <div class="note">
+    <p><strong>A negative result, properly established, is a successful internship.</strong> We mean that literally, and we will tell you so again in week three when your first idea dies.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What you'll do</h2>
+  <ul>
+    <li><strong>Take one hypothesis and pursue it properly.</strong> Build the signal, build the backtest around it, and put realistic costs into the loop on day one rather than at the end.</li>
+    <li><strong>Try to kill it.</strong> Subsample by regime, by size, by year. Run it on data with the edge removed and check that it earns nothing. Most of the job is disproof, and it is the part we will teach you hardest.</li>
+    <li><strong>Write it up honestly.</strong> What you found, how confident you are, and what would change your mind.</li>
+    <li><strong>Improve the platform while you're here.</strong> Backtester, cost model, data pipeline, attribution. Interns ship real improvements to this, and they stay in after you leave.</li>
+  </ul>
+  <p>You will have a named mentor, a weekly one-on-one, and a standing invitation to interrupt anyone on the team with a question.</p>
+</section>
+
+<section>
+  <h2>What we're looking for</h2>
+
+  <h3>Required</h3>
+  <ul>
+    <li>Solid Python — you can write clear pandas/numpy code and explain what each line does and why.</li>
+    <li>Curiosity about noisy data, and the discipline not to fool yourself with it.</li>
+    <li>Enough statistics to know what a p-value does and does not tell you.</li>
+    <li>The ability to say "I don't know" and "I was wrong" in a working meeting. This matters more here than in most internships.</li>
+  </ul>
+
+  <h3>Helpful, not required</h3>
+  <ul>
+    <li>Any exposure to time-series or panel data — a class project counts.</li>
+    <li>Having built something end to end that other people used.</li>
+    <li>Market structure: spreads, borrow, impact, index mechanics. Most strong applicants don't have this. We'll teach it.</li>
+  </ul>
+
+  <h3>Explicitly not required</h3>
+  <ul>
+    <li>A finance degree, or any prior finance experience. Several of the strongest quant people we have worked with came from physics, systems, or compilers.</li>
+    <li>Knowing our stack.</li>
+    <li>Clearing every gate in the take-home. See below.</li>
+  </ul>
+
+  <p>Open to current students and recent graduates.</p>
+</section>
+
+<section>
+  <h2>On AI tools</h2>
+  <p>Use them. We do. We assume you'll have an LLM open while you work, and our process is built around that rather than against it.</p>
+  <p>What we're hiring for is the judgement a model cannot supply for you: knowing which question to ask, recognising when a confident answer is wrong, and being calibrated about how much you actually know. Our take-home measures exactly that — over half its score is not the P&amp;L.</p>
+</section>
+
+<section>
+  <h2>The take-home</h2>
+  <p>Everything about the challenge is public, including how it is scored. Read it before you apply if you want to know what you're getting into.</p>
+
+  <a class="challenge" href="https://github.com/DragonX-Systems/alpha-challenge">
+    <span class="tag">The Alpha Challenge</span>
+    <div class="name">github.com/DragonX-Systems/alpha-challenge</div>
+    <p>Build a market-neutral equity strategy, predeclare your own out-of-sample results before submitting, and survive adversarial null tests. Ships with the full evaluation harness, a runnable baseline and the scoring rubric.</p>
+    <span class="url">https://github.com/DragonX-Systems/alpha-challenge</span>
+  </a>
+
+  <p>Budget 15–25 hours across 7 days. <strong>You are not expected to finish all of it.</strong> For interns we weight the write-up and the research log more heavily than the returns: a partial submission with a clear-eyed memo about why the thing didn't work beats a high Sharpe nobody can explain. Every time — and we are not being polite.</p>
+</section>
+
+<section>
+  <h2>Process</h2>
+  <ol class="process">
+    <li><b>The Alpha Challenge</b><p>The take-home above. We run your code on data you never saw.</p></li>
+    <li><b>Review session — 45 minutes</b><p>We walk through your code and your memo together, and push on the weakest claim in it: the subsample where the edge breaks, the assumption your cost model is carrying, the number in your forecast you were least sure of. Nothing to prepare and nothing to revise — we're checking that the understanding in your memo is yours.</p></li>
+    <li><b>Final three</b><p>We disclose the stipend and full terms, you meet the rest of the team, and we make offers from there.</p></li>
+  </ol>
+
+  <p>Every candidate who completes the take-home gets a scorecard back: your holdout curve, your null-test results, your calibration loss, and where you ranked. You get that whether or not we move forward — for most applicants it will be the most detailed feedback they get from any application this cycle.</p>
+</section>
+
+<section>
+  <h2>Logistics and compensation</h2>
+  <p><strong>4 months</strong>, full-time, on-site in the <strong>Greater Delhi Area</strong>, with a start date we can flex around your term dates. This is not a remote internship — you will be in the room with the people whose work you are learning from, which is most of the point of doing it this way.</p>
+  <p>The internship is paid. We disclose the figure and the full terms to the final three candidates, once we know who we're talking to.</p>
+  <p>If that's a blocker for you, say so in your first email and we'll tell you where we are before you spend a day on the take-home.</p>
+</section>
+
+<section>
+  <h2>To apply</h2>
+  <p>Send a CV, GitHub, or anything you've built to <strong><a href="mailto:careers@dragonx-systems.com">careers@dragonx-systems.com</a></strong>. A cover letter is optional; if you write one, tell us about a time you were wrong about a result and how you found out.</p>
+  <p>No prior finance experience needed. We read every application ourselves and reply within a week.</p>
+  <footer>
+    <p>DragonX Systems is an equal opportunity employer.</p>
+  </footer>
+</section>
+
+</div>

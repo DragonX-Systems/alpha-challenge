@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alphakit"
+version = "1.0.0"
+description = "Evaluation harness for the Alpha Challenge take-home"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "pyyaml>=6.0"]
+
+[tool.setuptools]
+packages = ["alphakit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
